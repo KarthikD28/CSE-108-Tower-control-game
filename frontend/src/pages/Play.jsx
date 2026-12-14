@@ -8,6 +8,23 @@ import { Logo } from "../components/Header.jsx";
 const SPEEDS = [1, 2, 4];
 const fmtTime = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
+// Which controller position handles each aircraft state
+const GROUND_STATES = ["ready", "pushback", "pushed", "taxi", "vacated", "taxiin", "atgate"];
+const DEPARTURE_STATES = ["holdshort", "lineup", "linedup", "takeoff", "departing"];
+const ARRIVAL_STATES = ["inbound", "holding", "approach", "final", "goaround", "exiting"];
+
+// Aircraft that need instructions first (longest wait on top), then the rest
+const byPriority = (a, b) => (b.needsAction - a.needsAction) || (b.wait - a.wait);
+
+function groupFlights(list) {
+  const pick = (states) => list.filter((a) => states.includes(a.state)).sort(byPriority);
+  return {
+    ground: pick(GROUND_STATES),
+    departure: pick(DEPARTURE_STATES),
+    arrival: pick(ARRIVAL_STATES),
+  };
+}
+
 export default function Play() {
   const { icao } = useParams();
   const navigate = useNavigate();
@@ -21,7 +38,6 @@ export default function Play() {
   const [speed, setSpeed] = useState(1);
   const [paused, setPaused] = useState(false);
   const [log, setLog] = useState([]);
-  const [voice, setVoice] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [result, setResult] = useState(null);
   const [toast, setToast] = useState(null);
@@ -31,13 +47,11 @@ export default function Play() {
   const wrapRef = useRef(null);
   const camRef = useRef({ cx: 0, cy: 0, scale: 0.2, w: 800, h: 600, dpr: 1 });
   const uiRef = useRef({ selectedId: null, speed: 1, paused: false });
-  const voiceRef = useRef(false);
   const logRef = useRef(null);
 
   uiRef.current.selectedId = selectedId;
   uiRef.current.speed = speed;
   uiRef.current.paused = paused || phase !== "playing";
-  voiceRef.current = voice;
 
   // ---- load the airport
   useEffect(() => {
@@ -70,7 +84,6 @@ export default function Play() {
     g.on((ev) => {
       if (ev.type === "radio") {
         setLog((l) => [...l.slice(-80), ev]);
-        if (voiceRef.current && ev.kind !== "warn") speak(ev);
       } else if (ev.type === "gameover") {
         setPhase("over");
       } else if (ev.type === "strike") {
@@ -277,8 +290,7 @@ export default function Play() {
   const selAc = g && selectedId != null ? g.aircraft.find((a) => a.id === selectedId) : null;
   const selSnap = snap?.aircraft.find((a) => a.id === selectedId);
   const commands = selAc && phase === "playing" ? g.commandsFor(selAc) : [];
-  const needs = (snap?.aircraft || []).filter((a) => a.needsAction).sort((a, b) => b.wait - a.wait);
-  const others = (snap?.aircraft || []).filter((a) => !a.needsAction);
+  const groups = groupFlights(snap?.aircraft || []);
 
   return (
     <div className="play">
@@ -322,9 +334,6 @@ export default function Play() {
               ))}
             </div>
           )}
-          <button className={`icon-btn ${voice ? "active" : ""}`} onClick={() => { setVoice((v) => !v); window.speechSynthesis?.cancel(); }} title="Radio voice">
-            {voice ? "🔊" : "🔈"}
-          </button>
           <button className="icon-btn" onClick={() => setShowHelp(true)} title="Help">?</button>
           <button className="icon-btn" onClick={() => navigate("/")} title="Quit">✕</button>
         </div>
@@ -333,11 +342,9 @@ export default function Play() {
       <div className="play-body">
         {/* Flight strips */}
         <aside className="strips">
-          <h3>Needs instructions <span className="count">{needs.length}</span></h3>
-          {needs.length === 0 && <p className="muted small pad">All quiet. Nice work.</p>}
-          {needs.map((a) => <Strip key={a.id} a={a} selected={a.id === selectedId} onClick={() => select(a.id)} />)}
-          <h3>In progress <span className="count">{others.length}</span></h3>
-          {others.map((a) => <Strip key={a.id} a={a} selected={a.id === selectedId} onClick={() => select(a.id)} />)}
+          <StripSection title="Ground" hint="Pushback, taxi to runway, taxi to gate" flights={groups.ground} selectedId={selectedId} onSelect={select} />
+          <StripSection title="Departure" hint="Line up and takeoff" flights={groups.departure} selectedId={selectedId} onSelect={select} />
+          <StripSection title="Arrival" hint="Assign runway, clear to land" flights={groups.arrival} selectedId={selectedId} onSelect={select} />
         </aside>
 
         {/* Radar */}
@@ -496,6 +503,26 @@ function Stat({ label, value, big }) {
   );
 }
 
+function StripSection({ title, hint, flights, selectedId, onSelect }) {
+  const waiting = flights.filter((a) => a.needsAction).length;
+  return (
+    <section className="strip-section">
+      <h3>
+        <span>{title}</span>
+        <span className="section-counts">
+          {waiting > 0 && <span className="count needs">{waiting} waiting</span>}
+          <span className="count">{flights.length}</span>
+        </span>
+      </h3>
+      <p className="section-hint">{hint}</p>
+      {flights.length === 0 && <p className="muted small pad">No traffic.</p>}
+      {flights.map((a) => (
+        <Strip key={a.id} a={a} selected={a.id === selectedId} onClick={() => onSelect(a.id)} />
+      ))}
+    </section>
+  );
+}
+
 function Strip({ a, selected, onClick }) {
   const waitCls = a.needsAction ? (a.wait > 120 ? "late" : a.wait > 60 ? "warn" : "") : "";
   return (
@@ -541,23 +568,4 @@ function HelpContent() {
       </div>
     </div>
   );
-}
-
-// ---- radio voice (browser speech synthesis)
-let voices = [];
-function speak(ev) {
-  const synth = window.speechSynthesis;
-  if (!synth) return;
-  if (!voices.length) voices = synth.getVoices().filter((v) => v.lang.startsWith("en"));
-  if (synth.pending && synth.speaking) synth.cancel();
-  const text = ev.text.replace(/(\d)L\b/g, "$1 left").replace(/(\d)R\b/g, "$1 right").replace(/(\d)C\b/g, "$1 center").replace(/\(|\)/g, "");
-  const u = new SpeechSynthesisUtterance(text);
-  u.rate = 1.18;
-  if (ev.kind === "atc") { u.pitch = 0.9; if (voices[0]) u.voice = voices[0]; }
-  else if (voices.length > 1) {
-    const h = [...(ev.from || "")].reduce((s, c) => s + c.charCodeAt(0), 0);
-    u.voice = voices[1 + (h % (voices.length - 1))];
-    u.pitch = 0.8 + (h % 5) * 0.1;
-  }
-  synth.speak(u);
 }

@@ -66,7 +66,6 @@ Next time: activate the venv and run `python app.py`, then `npm run dev`.
 | Pause | `Space` |
 | Speed | `1`, `2`, `4` or the 1× 2× 4× buttons |
 | Airport / airspace view | `A` / `S` |
-| Radio voice | 🔈 button (uses the browser's built-in speech) |
 
 ## Rules and scoring
 
@@ -86,7 +85,7 @@ Next time: activate the venv and run `python app.py`, then `npm run dev`.
 4. Assign an arrival to **25L**, clear it to land, then taxi it to a gate. It has to **hold short of 25R**: show the
    red hold-short bar and the "Cross runway" instruction. This is LAX's real layout.
 5. Show a conflict: two planes crossing → red ring → **Hold position** on one.
-6. Turn on the radio voice for a few seconds, and switch to **Airspace** view.
+6. Switch to **Airspace** view to show arrivals sequencing onto final.
 7. Let the game end (or crash two planes for fun). The score saves automatically, then open the **leaderboard**.
 
 ## Project structure

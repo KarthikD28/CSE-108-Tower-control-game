@@ -254,3 +254,10 @@ kbd { font-family: var(--mono); background: var(--panel-2); border: 1px solid va
   .tb-airport .name { display: none; }
   .tb-stats { gap: 14px; }
 }
+
+/* Flight strip sections: Ground / Departure / Arrival */
+.strip-section { border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.strip-section:last-child { border-bottom: 0; }
+.section-counts { display: flex; gap: 6px; align-items: center; }
+.count.needs { background: rgba(251, 191, 36, 0.15); color: var(--arr); }
+.section-hint { font-size: 0.72rem; color: #56657e; padding: 0 14px 8px; margin-top: -4px; }
