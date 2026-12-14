@@ -40,9 +40,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 AIRPORT_DIR = os.path.join(HERE, "airports")
 FRONTEND_DIST = os.path.join(HERE, "..", "frontend", "dist")
 
+def database_url():
+    """SQLite on your computer; PostgreSQL on Render when DATABASE_URL is set."""
+    url = os.environ.get("DATABASE_URL", "sqlite:///tower.db")
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg2://" + url[len(prefix):]
+    return url
+
+
 app = Flask(__name__, static_folder=None)
 app.config.update(
-    SQLALCHEMY_DATABASE_URI=os.environ.get("DATABASE_URL", "sqlite:///tower.db").replace("postgres://", "postgresql://", 1),
+    SQLALCHEMY_DATABASE_URI=database_url(),
     JWT_SECRET_KEY=os.environ.get("JWT_SECRET_KEY", "dev-only-change-me-please-32-chars-min"),
     JWT_TOKEN_LOCATION=["cookies"],
     JWT_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0") == "1",
@@ -229,8 +238,14 @@ def save_score():
         return jsonify({"error": "Bad score data"}), 400
     db.session.add(s)
     db.session.commit()
-    rank = Score.query.filter(Score.airport == airport, Score.score > s.score).count() + 1
-    return jsonify({"score": s.to_dict(), "rank": rank}), 201
+    # The leaderboard shows each player once, with their best score at this airport
+    best = db.session.query(func.max(Score.score)).filter(Score.user_id == user.id, Score.airport == airport).scalar()
+    better_players = (
+        db.session.query(Score.user_id)
+        .filter(Score.airport == airport, Score.score > best, Score.user_id != user.id)
+        .distinct().count()
+    )
+    return jsonify({"score": s.to_dict(), "rank": better_players + 1, "best": best, "newBest": s.score >= best}), 201
 
 
 @app.get("/api/scores")
@@ -239,8 +254,17 @@ def leaderboard():
     q = Score.query
     if airport:
         q = q.filter(Score.airport == airport)
-    rows = q.order_by(Score.score.desc(), Score.created_at.asc()).limit(10).all()
-    return jsonify([r.to_dict() for r in rows])
+    rows = q.order_by(Score.score.desc(), Score.created_at.asc()).all()
+    # Keep only each player's best score (the first one we see, since rows are sorted high to low)
+    top, seen = [], set()
+    for r in rows:
+        if (r.user_id, r.airport) in seen:
+            continue
+        seen.add((r.user_id, r.airport))
+        top.append(r)
+        if len(top) == 10:
+            break
+    return jsonify([r.to_dict() for r in top])
 
 
 @app.get("/api/scores/me")

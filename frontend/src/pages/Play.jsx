@@ -158,7 +158,7 @@ export default function Play() {
     };
     if (!user) { setResult({ saved: false, ...payload }); return; }
     api("/api/scores", { method: "POST", body: payload })
-      .then((d) => setResult({ saved: true, rank: d.rank, id: d.score.id, ...payload }))
+      .then((d) => setResult({ saved: true, rank: d.rank, best: d.best, newBest: d.newBest, id: d.score.id, ...payload }))
       .catch((e) => setResult({ saved: false, error: e.message, ...payload }));
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -418,7 +418,8 @@ export default function Play() {
                   <div><span>{snap.stats.arrivals}</span>Arrivals</div>
                   <div><span>{fmtTime(snap.time)}</span>On duty</div>
                 </div>
-                {result?.saved && <p className="good">Score saved. You're #{result.rank} at {airportData.iata}!</p>}
+                {result?.saved && result.newBest && <p className="good">New personal best! You're #{result.rank} at {airportData.iata}.</p>}
+                {result?.saved && !result.newBest && <p className="muted">Score saved. Your best at {airportData.iata} is still {result.best.toLocaleString()} (#{result.rank}).</p>}
                 {result && !result.saved && !user && (
                   <p className="muted"><Link to={`/login?next=/play/${icao}`}>Log in</Link> to save scores to the leaderboard.</p>
                 )}
