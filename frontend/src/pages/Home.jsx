@@ -69,7 +69,7 @@ export default function Home() {
           <div><span>1</span><h4>Departures</h4><p>Approve pushback, taxi them to a runway, then clear them for takeoff.</p></div>
           <div><span>2</span><h4>Arrivals</h4><p>Assign a runway, clear them to land, then taxi them to a gate.</p></div>
           <div><span>3</span><h4>Keep it safe</h4><p>Hold aircraft at crossings and never clear two planes onto one runway.</p></div>
-          <div><span>4</span><h4>Score</h4><p>+100 per flight handled. Go-arounds and delays cost points. Three incidents and you're out.</p></div>
+          <div><span>4</span><h4>Score</h4><p>+100 per flight handled. Go-arounds cost points. Three incidents and you're out.</p></div>
         </div>
       </section>
 

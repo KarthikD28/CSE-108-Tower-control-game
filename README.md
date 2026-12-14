@@ -6,7 +6,7 @@ A top-down 2D air traffic control game played in the browser. You are the tower 
 - **Departures:** approve pushback → taxi to a runway → (cross other runways) → line up → cleared for takeoff
 - **Arrivals:** assign a runway → cleared to land → (go around if needed) → taxi to gate
 - **Hold position / continue** for any aircraft on the ground
-- Conflict warnings, runway incursions, go-arounds, TCAS, collisions, delay penalties
+- Conflict warnings, runway incursions, go-arounds, TCAS, collisions
 - Accounts, saved scores, and a leaderboard for each airport
 
 | Part | Tech |
@@ -61,16 +61,14 @@ Next time: activate the venv and run `python app.py`, then `npm run dev`.
 | Select an aircraft | Click it on the radar or click its flight strip |
 | Give an instruction | Buttons in the panel at the bottom |
 | Pan / zoom | Drag / mouse wheel, or the + − buttons |
-| Next aircraft that needs you | `N` |
-| Hold / continue selected aircraft | `H` |
-| Pause | `Space` |
-| Speed | `1`, `2`, `4` or the 1× 2× 4× buttons |
-| Airport / airspace view | `A` / `S` |
+| Pause | ❚❚ button |
+| Speed | 1× 2× 4× buttons |
+| Back to the whole airport | **Airport** button |
 
 ## Rules and scoring
 
 - +100 for each departure handed off and each arrival parked at a gate
-- −50 for each go-around, −25 for each TCAS climb, −10 every 20 s after a plane has waited over 2 minutes
+- −50 for each go-around, −25 for each TCAS climb
 - Arrivals that aren't **cleared to land** 2 km from the runway go around
 - Pilots stop behind traffic ahead of them, but **not** for traffic crossing their path. A red ring means
   a predicted conflict: hold one of them!
@@ -80,13 +78,12 @@ Next time: activate the venv and run `python app.py`, then `npm run dev`.
 ## Demo script (about 5 minutes)
 
 1. **Home page:** show the three airports and the leaderboard. Sign up / log in (shows auth).
-2. Pick **LAX** → **Rush hour** (starts busy so the demo doesn't wait for traffic).
+2. Pick **LAX** → **Start shift**. Use **4×** speed for the first minute so traffic builds up.
 3. Push back a departure, taxi it to **25R** (the radio shows the real taxiway names), clear it for takeoff.
 4. Assign an arrival to **25L**, clear it to land, then taxi it to a gate. It has to **hold short of 25R**: show the
    red hold-short bar and the "Cross runway" instruction. This is LAX's real layout.
 5. Show a conflict: two planes crossing → red ring → **Hold position** on one.
-6. Switch to **Airspace** view to show arrivals sequencing onto final.
-7. Let the game end (or crash two planes for fun). The score saves automatically, then open the **leaderboard**.
+6. Let the game end (or crash two planes for fun). The score saves automatically, then open the **leaderboard**.
 
 ## Project structure
 

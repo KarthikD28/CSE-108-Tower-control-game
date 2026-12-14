@@ -62,12 +62,10 @@ export class Game {
 
   // ------------------------------------------------------------ spawning
   setupInitialTraffic() {
-    const rush = this.mode === "rush";
-    const deps = rush ? 5 : 2;
-    for (let i = 0; i < deps; i++) this.spawnDeparture(i === 0 ? 2 : 10 + i * (rush ? 6 : 25));
-    const arrs = rush ? 3 : 1;
+    const deps = 2;
+    for (let i = 0; i < deps; i++) this.spawnDeparture(i === 0 ? 2 : 10 + i * 25);
+    const arrs = 1;
     for (let i = 0; i < arrs; i++) this.spawnArrival(i === 0 ? 0.62 : 0.85 + i * 0.12);
-    if (rush) { this.spawnTimer.dep = 30; this.spawnTimer.arr = 40; }
   }
 
   uniqueFlight(preferred, size, maxRadius) {
@@ -97,7 +95,7 @@ export class Game {
       id: this.nextId++, kind, ...flight, radius: flight.type.radius,
       state: "", x: 0, y: 0, heading: 0, travelHdg: 0, alt: 0, speed: 0,
       path: null, cleared: new Set(), held: false, holdShort: null,
-      wait: 0, lastPenalty: 0, runway: null, gate: null,
+      wait: 0, runway: null, gate: null,
       clearedLand: false, takeoffCleared: false, orbit: 0,
       conflict: false, removed: false, born: this.time, flags: {},
     };
@@ -144,7 +142,7 @@ export class Game {
     const diff = { Easy: 1.25, Medium: 1.0, Hard: 0.9 }[this.airport.data.difficulty] || 1;
     const ramp = Math.max(0.6, 1 - this.time / 1500);
     const active = this.aircraft.filter((a) => !a.removed).length;
-    const cap = Math.min(16, 6 + Math.floor(this.time / 180) + (this.mode === "rush" ? 4 : 0));
+    const cap = Math.min(16, 6 + Math.floor(this.time / 180));
     this.spawnTimer.dep -= dt;
     this.spawnTimer.arr -= dt;
     if (this.spawnTimer.dep <= 0) {
@@ -277,10 +275,6 @@ export class Game {
     // Waiting for the controller
     if (this.isAwaiting(ac)) {
       ac.wait += dt;
-      if (ac.wait > 120 && this.time - ac.lastPenalty > 20) {
-        ac.lastPenalty = this.time;
-        this.addScore(-10, ac, "delay");
-      }
     } else {
       ac.wait = 0;
     }

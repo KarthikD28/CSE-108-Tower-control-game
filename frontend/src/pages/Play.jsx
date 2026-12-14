@@ -62,11 +62,6 @@ export default function Play() {
     const g = gameRef.current;
     const cam = camRef.current;
     if (!g) return;
-    if (what === "airspace") {
-      cam.cx = 0; cam.cy = 0;
-      cam.scale = Math.min(cam.w, cam.h) / 56000;
-      return;
-    }
     const [x0, y0, x1, y1] = g.airport.bounds;
     cam.cx = (x0 + x1) / 2;
     cam.cy = (y0 + y1) / 2;
@@ -248,34 +243,6 @@ export default function Play() {
     setSnap(g.snapshot());
   };
 
-  // ---- keyboard shortcuts
-  useEffect(() => {
-    const onKey = (e) => {
-      if (phase !== "playing" || e.target.tagName === "INPUT") return;
-      const g = gameRef.current;
-      if (e.code === "Space") { e.preventDefault(); setPaused((p) => !p); }
-      else if (e.key === "1") setSpeed(1);
-      else if (e.key === "2") setSpeed(2);
-      else if (e.key === "3" || e.key === "4") setSpeed(4);
-      else if (e.key === "Escape") setSelectedId(null);
-      else if (e.key.toLowerCase() === "n" && g) {
-        const list = g.snapshot().aircraft.filter((a) => a.needsAction).sort((a, b) => b.wait - a.wait);
-        if (list.length) {
-          const i = list.findIndex((a) => a.id === selectedId);
-          select(list[(i + 1) % list.length].id);
-        }
-      } else if (e.key.toLowerCase() === "h" && g && selectedId != null) {
-        const ac = g.aircraft.find((a) => a.id === selectedId);
-        const cmds = ac ? g.commandsFor(ac) : [];
-        const c = cmds.find((x) => x.id === "hold" || x.id === "continue");
-        if (c) issue(c.id);
-      } else if (e.key.toLowerCase() === "a") fitView("airport");
-      else if (e.key.toLowerCase() === "s") fitView("airspace");
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }); // re-bind every render so handlers see fresh state
-
   if (loadError) {
     return (
       <div className="center-screen">
@@ -324,7 +291,7 @@ export default function Play() {
         <div className="tb-right">
           {phase === "playing" && (
             <div className="speed">
-              <button className={paused ? "active" : ""} onClick={() => setPaused((p) => !p)} title="Pause (Space)">
+              <button className={paused ? "active" : ""} onClick={() => setPaused((p) => !p)} title="Pause">
                 {paused ? "▶" : "❚❚"}
               </button>
               {SPEEDS.map((s) => (
@@ -358,8 +325,7 @@ export default function Play() {
           <div className="map-controls">
             <button onClick={() => zoom(1.3)} title="Zoom in">+</button>
             <button onClick={() => zoom(1 / 1.3)} title="Zoom out">−</button>
-            <button onClick={() => fitView("airport")} title="Airport view (A)">Airport</button>
-            <button onClick={() => fitView("airspace")} title="Airspace view (S)">Airspace</button>
+            <button onClick={() => fitView("airport")} title="Show the whole airport">Airport</button>
           </div>
           <div className="legend">
             <span><i className="dot dep" /> Departure</span>
@@ -425,7 +391,6 @@ export default function Play() {
                 <HelpContent />
                 <div className="modal-actions">
                   <button className="btn" onClick={() => start("normal")}>Start shift</button>
-                  <button className="btn btn-ghost" onClick={() => start("rush")}>Rush hour (busy start)</button>
                 </div>
               </div>
             </div>
@@ -481,12 +446,6 @@ export default function Play() {
                 <span className="text">{m.text}</span>
               </div>
             ))}
-          </div>
-          <div className="keys">
-            <span><kbd>N</kbd> next aircraft</span>
-            <span><kbd>H</kbd> hold / continue</span>
-            <span><kbd>Space</kbd> pause</span>
-            <span><kbd>A</kbd>/<kbd>S</kbd> airport / airspace</span>
           </div>
         </aside>
       </div>
