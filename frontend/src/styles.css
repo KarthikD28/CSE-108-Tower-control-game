@@ -96,11 +96,6 @@ button { font-family: inherit; cursor: pointer; }
 .card-stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); margin: 6px 0 12px; }
 .card-stats strong { color: var(--text); }
 
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.steps > div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
-.steps span { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--panel-2); color: var(--accent); font-weight: 800; font-family: var(--mono); }
-.steps h4 { margin: 12px 0 6px; }
-.steps p { color: var(--muted); font-size: .92rem; line-height: 1.5; }
 
 .leaderboard { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 8px 8px 12px; }
 .tabs { display: flex; gap: 4px; padding: 6px; }
@@ -239,12 +234,6 @@ kbd { font-family: var(--mono); background: var(--panel-2); border: 1px solid va
 .modal { width: min(720px, 100%); max-height: 100%; overflow-y: auto; background: var(--panel); border: 1px solid var(--line-2); border-radius: 18px; padding: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 12px; }
 .modal h2 { font-size: 1.6rem; letter-spacing: -0.02em; }
 .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
-.help { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
-.help > div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-.help h4 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.help ol { margin: 0; padding-left: 18px; color: #b6c2d6; font-size: .9rem; line-height: 1.6; }
-.help p { color: #b6c2d6; font-size: .9rem; line-height: 1.6; }
-.help-wide { grid-column: 1 / -1; }
 .final-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0; }
 .final-stats div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: center; color: var(--muted); font-size: .8rem; }
 .final-stats span { display: block; font-family: var(--mono); font-weight: 700; font-size: 1.5rem; color: var(--text); margin-bottom: 2px; }
@@ -254,6 +243,10 @@ kbd { font-family: var(--mono); background: var(--panel-2); border: 1px solid va
   .tb-airport .name { display: none; }
   .tb-stats { gap: 14px; }
 }
+
+/* How to play */
+.how-list { margin: 0; padding-left: 20px; color: #b6c2d6; line-height: 1.8; }
+.how-list b { color: var(--text); }
 
 /* Flight strip sections: Ground / Departure / Arrival */
 .strip-section { border-bottom: 1px solid var(--line); padding-bottom: 6px; }

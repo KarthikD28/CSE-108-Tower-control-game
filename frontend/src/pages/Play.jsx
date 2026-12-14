@@ -498,33 +498,13 @@ function Strip({ a, selected, onClick }) {
 
 function HelpContent() {
   return (
-    <div className="help">
-      <div>
-        <h4><i className="dot dep" /> Departures</h4>
-        <ol>
-          <li><b>Approve pushback</b> when they call ready at the gate.</li>
-          <li><b>Taxi to runway</b>. They stop at the red hold-short line.</li>
-          <li><b>Cross runway</b> if their route crosses another runway.</li>
-          <li><b>Cleared for takeoff</b> when the runway is clear.</li>
-        </ol>
-      </div>
-      <div>
-        <h4><i className="dot arr" /> Arrivals</h4>
-        <ol>
-          <li><b>Assign a runway</b>. They fly the approach on their own.</li>
-          <li><b>Cleared to land</b> before 2 km out, or they go around.</li>
-          <li>After landing: <b>Taxi to gate</b> (and cross runways if needed).</li>
-        </ol>
-      </div>
-      <div className="help-wide">
-        <h4>Stay safe</h4>
-        <p>
-          Planes stop behind traffic ahead, but <b>not</b> for traffic crossing their path. When you see a red
-          conflict ring, select one of them and <b>Hold position</b>. Never clear a plane onto a runway with
-          someone landing or taking off. Collisions end the game. Three incidents and you're relieved.
-          Click a plane or a flight strip to give instructions. Drag to pan, scroll to zoom.
-        </p>
-      </div>
-    </div>
+    <ul className="how-list">
+      <li>Click a plane or its flight strip to give it instructions.</li>
+      <li><b>Departures:</b> Approve pushback → Taxi to runway → Cleared for takeoff.</li>
+      <li><b>Arrivals:</b> Assign runway → Cleared to land → Taxi to gate.</li>
+      <li>If a plane stops at a red line, give it <b>Cross runway</b>.</li>
+      <li>If you see a red circle, two planes may collide. Click one and choose <b>Hold position</b>.</li>
+      <li>+100 points per flight. A crash ends the game.</li>
+    </ul>
   );
 }

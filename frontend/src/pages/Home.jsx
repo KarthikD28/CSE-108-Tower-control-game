@@ -21,8 +21,7 @@ export default function Home() {
       <Header />
       <section className="hero">
         <div className="hero-text">
-          <p className="eyebrow">Air traffic control simulator</p>
-          <h1>You have the tower.</h1>
+          <h1 className="eyebrow">Air traffic control simulator</h1>
           <p className="lede">
             Push back, taxi, and launch departures. Sequence arrivals, clear them to land, and get them to the gate.
             Real runway and taxiway layouts from the world's busiest airports. One mistake and it's a runway incursion.
@@ -63,14 +62,16 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section how">
+      <section className="section">
         <h2>How to play</h2>
-        <div className="steps">
-          <div><span>1</span><h4>Departures</h4><p>Approve pushback, taxi them to a runway, then clear them for takeoff.</p></div>
-          <div><span>2</span><h4>Arrivals</h4><p>Assign a runway, clear them to land, then taxi them to a gate.</p></div>
-          <div><span>3</span><h4>Keep it safe</h4><p>Hold aircraft at crossings and never clear two planes onto one runway.</p></div>
-          <div><span>4</span><h4>Score</h4><p>+100 per flight handled. Go-arounds cost points. Three incidents and you're out.</p></div>
-        </div>
+        <ul className="how-list">
+          <li>Click a plane or its flight strip to give it instructions.</li>
+          <li><b>Departures:</b> Approve pushback → Taxi to runway → Cleared for takeoff.</li>
+          <li><b>Arrivals:</b> Assign runway → Cleared to land → Taxi to gate.</li>
+          <li>If a plane stops at a red line, give it <b>Cross runway</b>.</li>
+          <li>If you see a red circle, two planes may collide. Click one and choose <b>Hold position</b>.</li>
+          <li>+100 points per flight. A crash ends the game.</li>
+        </ul>
       </section>
 
       <section className="section">
