@@ -53,7 +53,7 @@ AIRPORTS = {
 }
 
 
-# ---------------------------------------------------------------- geometry
+#geometry
 
 def parse_coord(s):
     """'N33 56.5332' -> 33.94222"""
@@ -81,7 +81,7 @@ def norm_ident(ident):
     return f"{int(digits):02d}{letters}"
 
 
-# ---------------------------------------------------------------- loading
+#loading
 
 def load_widths():
     widths = {}

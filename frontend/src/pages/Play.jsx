@@ -37,7 +37,6 @@ export default function Play() {
   const [selectedId, setSelectedId] = useState(null);
   const [speed, setSpeed] = useState(1);
   const [paused, setPaused] = useState(false);
-  const [log, setLog] = useState([]);
   const [showHelp, setShowHelp] = useState(false);
   const [result, setResult] = useState(null);
   const [toast, setToast] = useState(null);
@@ -47,7 +46,6 @@ export default function Play() {
   const wrapRef = useRef(null);
   const camRef = useRef({ cx: 0, cy: 0, scale: 0.2, w: 800, h: 600, dpr: 1 });
   const uiRef = useRef({ selectedId: null, speed: 1, paused: false });
-  const logRef = useRef(null);
 
   uiRef.current.selectedId = selectedId;
   uiRef.current.speed = speed;
@@ -73,13 +71,10 @@ export default function Play() {
     const g = new Game(airportData, { mode });
     gameRef.current = g;
     window.__game = g; // handy for debugging in the browser console
-    setLog([]);
     setSelectedId(null);
     setResult(null);
     g.on((ev) => {
-      if (ev.type === "radio") {
-        setLog((l) => [...l.slice(-80), ev]);
-      } else if (ev.type === "gameover") {
+      if (ev.type === "gameover") {
         setPhase("over");
       } else if (ev.type === "strike") {
         setToast({ text: ev.text, kind: "danger", id: Math.random() });
@@ -174,11 +169,6 @@ export default function Play() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // ---- radio log autoscroll
-  useEffect(() => {
-    if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
-  }, [log]);
-
   // ---- mouse: pan, zoom, select
   const drag = useRef(null);
   const onPointerDown = (e) => {
@@ -220,6 +210,13 @@ export default function Play() {
     c.addEventListener("wheel", onWheel, { passive: false });
     return () => c.removeEventListener("wheel", onWheel);
   }, [airportData]);
+
+  // End the shift now: shows the summary and saves the score (same as a game over)
+  const endShift = () => {
+    const g = gameRef.current;
+    if (phase === "playing" && g && !g.over) g.endGame("You ended the shift.");
+    else navigate("/");
+  };
 
   const zoom = (f) => { camRef.current.scale = Math.min(3, Math.max(0.006, camRef.current.scale * f)); };
 
@@ -264,7 +261,7 @@ export default function Play() {
       {/* Top bar */}
       <header className="topbar">
         <div className="tb-left">
-          <Logo />
+          <Logo onClick={(e) => { if (phase === "playing") { e.preventDefault(); endShift(); } }} />
           {airportData && (
             <div className="tb-airport">
               <span className="code">{airportData.iata}</span>
@@ -302,7 +299,11 @@ export default function Play() {
             </div>
           )}
           <button className="icon-btn" onClick={() => setShowHelp(true)} title="Help">?</button>
-          <button className="icon-btn" onClick={() => navigate("/")} title="Quit">✕</button>
+          {phase === "playing" ? (
+            <button className="end-btn" onClick={endShift} title="End the shift and save your score">End shift</button>
+          ) : (
+            <button className="icon-btn" onClick={() => navigate("/")} title="Back to airports">✕</button>
+          )}
         </div>
       </header>
 
@@ -431,23 +432,6 @@ export default function Play() {
             </div>
           )}
         </main>
-
-        {/* Radio */}
-        <aside className="radio">
-          <h3>Radio</h3>
-          <div className="radio-log" ref={logRef}>
-            {log.map((m, i) => (
-              <div key={i} className={`msg ${m.kind}`} onClick={() => {
-                const ac = m.callsign && gameRef.current?.aircraft.find((a) => a.callsign === m.callsign);
-                if (ac) select(ac.id);
-              }}>
-                <span className="t">{fmtTime(m.t)}</span>
-                <span className="from">{m.kind === "atc" ? "TWR" : m.from}</span>
-                <span className="text">{m.text}</span>
-              </div>
-            ))}
-          </div>
-        </aside>
       </div>
     </div>
   );

@@ -1,9 +1,9 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
 
-export function Logo() {
+export function Logo({ onClick }) {
   return (
-    <Link to="/" className="logo">
+    <Link to="/" className="logo" onClick={onClick}>
       <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
         <rect width="32" height="32" rx="7" fill="#0f1a2e" />
         <circle cx="16" cy="16" r="11" fill="none" stroke="#1e3a5f" strokeWidth="1.5" />

@@ -79,7 +79,7 @@ Next time: activate the venv and run `python app.py`, then `npm run dev`.
 
 1. **Home page:** show the three airports and the leaderboard. Sign up / log in (shows auth).
 2. Pick **LAX** → **Start shift**. Use **4×** speed for the first minute so traffic builds up.
-3. Push back a departure, taxi it to **25R** (the radio shows the real taxiway names), clear it for takeoff.
+3. Push back a departure, taxi it to **25R** along LAX's real taxiways, clear it for takeoff.
 4. Assign an arrival to **25L**, clear it to land, then taxi it to a gate. It has to **hold short of 25R**: show the
    red hold-short bar and the "Cross runway" instruction. This is LAX's real layout.
 5. Show a conflict: two planes crossing → red ring → **Hold position** on one.
@@ -97,7 +97,7 @@ frontend/src/
   game/renderer.js      Canvas radar drawing
   game/geom.js          Geometry helpers (paths, headings)
   game/data.js          Airlines, aircraft types
-  pages/Play.jsx        Game screen (strips, command panel, radio, radar)
+  pages/Play.jsx        Game screen (flight strips, command panel, radar)
   pages/Home.jsx        Airport selection + leaderboard
   pages/AuthPage.jsx    Log in / sign up
 tools/build_airports.py Converts the real airport data into backend/airports/*.json
