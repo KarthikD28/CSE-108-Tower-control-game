@@ -21,8 +21,7 @@ export default function Home() {
       <Header />
       <section className="hero">
         <div className="hero-text">
-          <p className="eyebrow">Air traffic control simulator</p>
-          <h1>You have the tower.</h1>
+          <h1 className="eyebrow">Air traffic control simulator</h1>
           <p className="lede">
             Push back, taxi, and launch departures. Sequence arrivals, clear them to land, and get them to the gate.
             Real runway and taxiway layouts from the world's busiest airports. One mistake and it's a runway incursion.
